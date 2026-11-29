@@ -234,15 +234,25 @@ button:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 20p
 .viewer-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .viewer-photos figure { margin: 0; }
 .viewer-details {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: -6px 0 16px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: -8px 0 18px;
 }
-.viewer-details div { background: #f1e9df; border-radius: 12px; padding: 9px 12px; min-width: 0; }
-.viewer-details dt { font-size: 14px; font-weight: 600; }
-.viewer-details dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
-.viewer-details .wide { grid-column: 1 / -1; }
-body.easy .viewer-details { grid-template-columns: 1fr 1fr; }
-body.easy .viewer-details dt { font-size: 17px; }
-body.easy .viewer-details dd { font-size: 22px; }
+.viewer-details div {
+  background: #f1e9df; border-radius: 14px; padding: 12px 14px; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center; min-height: 76px;
+}
+.viewer-details dt { font-size: 15px; font-weight: 600; letter-spacing: .3px; }
+.viewer-details dd { margin: 3px 0 0; font-size: 21px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.viewer-details .wide { grid-column: 1 / -1; min-height: 0; }
+.viewer-details .wide dd { font-weight: 500; font-size: 19px; white-space: pre-wrap; }
+@media (max-width: 760px) {
+  .viewer-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .viewer-details dd { font-size: 19px; }
+}
+body.easy .viewer-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.easy .viewer-details dt { font-size: 18px; }
+body.easy .viewer-details dd { font-size: 23px; }
+body.easy .viewer-details .wide dd { font-size: 21px; }
+.card .details h3, .card .details p { cursor: pointer; }
 .viewer-photos img { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 16px; background: #eee5db; }
 .viewer-photos figcaption { font-size: 16px; color: var(--muted); margin-top: 6px; text-align: center; }
 
@@ -1355,6 +1365,14 @@ body.easy .empty { font-size: 21px; }
     $('#viewerDetails').innerHTML = facts.map(f =>
       '<div' + (f[2] ? ' class="' + f[2] + '"' : '') + '><dt>' + escapeHtml(T(f[0])) + '</dt><dd>' + escapeHtml(f[1]) + '</dd></div>'
     ).join('');
+    // Fill the last row so the boxes never leave a hole (2 per row on phones, 3 on computers).
+    const boxes = Array.from($('#viewerDetails').children).filter(el => !el.classList.contains('wide'));
+    const narrow = easy || window.matchMedia('(max-width: 760px)').matches;
+    const n = boxes.length;
+    const perRow = narrow ? 2 : (n <= 4 ? Math.max(1, n) : (n % 4 === 0 ? 4 : 3));
+    $('#viewerDetails').style.gridTemplateColumns = 'repeat(' + perRow + ', minmax(0, 1fr))';
+    const left = n % perRow;
+    if (left) boxes[boxes.length - 1].style.gridColumn = 'span ' + (perRow - left + 1);
     const photos = [];
     if (item.imageUrl) photos.push(['Piece', item.imageUrl]);
     if (item.brandImageUrl) photos.push(['Brand / label', item.brandImageUrl]);
@@ -1445,6 +1463,13 @@ body.easy .empty { font-size: 21px; }
   const busy = new Set();
 
   document.addEventListener('click', event => {
+    const text = event.target.closest('.card .details h3, .card .details p');
+    if (text) {
+      const opener = text.closest('.card').querySelector('[data-open]');
+      const item = opener && findItem(opener.dataset.open);
+      if (item) openViewer(item);
+      return;
+    }
     const button = event.target.closest('button');
     if (!button) return;
     const d = button.dataset;

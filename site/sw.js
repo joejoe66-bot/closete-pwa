@@ -1,5 +1,5 @@
 /* CLOSETÉ service worker — app shell only. Wardrobe data and photos are never cached here. */
-const CACHE = 'closete-shell-63f78f799f';
+const CACHE = 'closete-shell-7ee890deb8';
 const SHELL = [
   './',
   'index.html',
