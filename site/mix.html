@@ -332,7 +332,6 @@ header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
     const rows = [
       [easy ? '牌子' : 'Brand', p.brand], [easy ? '顏色' : 'Color', p.color], [easy ? '單位' : 'Unit', p.size],
       [easy ? '價錢' : 'Price', p.price ? money(p.price) : ''],
-      [easy ? '著過' : 'Worn', p.wearCount ? (easy ? p.wearCount + ' 次' : p.wearCount + '×') : ''],
       [easy ? '備註' : 'Notes', p.notes]
     ].filter(r => r[1]);
     $('#sheetMeta').innerHTML = '<dl class="sheet-meta">' + rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>';
