@@ -413,7 +413,7 @@ body.easy .card {
 }
 body.easy .card:hover { transform: none; }
 body.easy .photo {
-  grid-row: 1 / span 5; width: 116px; height: 116px; border-radius: 14px; position: static;
+  grid-row: 1 / span 4; width: 116px; height: 116px; border-radius: 14px; position: static;
 }
 body.easy .placeholder { font-size: 40px; }
 body.easy .details { display: contents; }
@@ -426,7 +426,6 @@ body.easy .wear { font-size: 18px; }
 body.easy .heart { top: 12px; right: 12px; width: 48px; height: 48px; font-size: 26px; border: 2px solid var(--line); }
 body.easy .card-actions { grid-column: 1 / -1; padding: 0; margin-top: 12px; gap: 10px; }
 body.easy .card-actions .filter { min-height: 58px; font-size: 20px; }
-body.easy .card-actions [data-worn] { background: var(--olive); color: #fff; border-color: var(--olive); }
 
 body.easy .nav button { font-size: 19px; }
 body.easy .modal { background: #fff; }
@@ -531,9 +530,6 @@ body.easy .empty { font-size: 21px; }
         <div class="toolbar">
           <select class="sort" id="sort" aria-label="Sort">
             <option value="newest">Newest first</option>
-            <option value="mostWorn">Most worn</option>
-            <option value="leastWorn">Least worn</option>
-            <option value="recentWorn">Recently worn</option>
             <option value="priceHigh">Price: high → low</option>
             <option value="priceLow">Price: low → high</option>
             <option value="name">Name A → Z</option>
@@ -987,9 +983,6 @@ body.easy .empty { font-size: 21px; }
   function sortItems(list) {
     const by = {
       newest: () => 0,
-      mostWorn: (a, b) => b.wearCount - a.wearCount,
-      leastWorn: (a, b) => a.wearCount - b.wearCount,
-      recentWorn: (a, b) => String(b.lastWorn || '').localeCompare(String(a.lastWorn || '')),
       priceHigh: (a, b) => b.price - a.price,
       priceLow: (a, b) => a.price - b.price,
       name: (a, b) => a.name.localeCompare(b.name)
@@ -1009,11 +1002,6 @@ body.easy .empty { font-size: 21px; }
   }
 
   function cardHtml(item, index) {
-    const wear = item.wearCount
-      ? (easy
-        ? '著過 ' + item.wearCount + ' 次 · 上次 ' + escapeHtml(daysAgo(item.lastWorn))
-        : 'Worn ' + item.wearCount + '× · last ' + escapeHtml(daysAgo(item.lastWorn)))
-      : T('Not worn yet');
     const photo = item.imageUrl
       ? '<img class="main-img" loading="lazy" alt="" src="' + escapeHtml(item.imageUrl) + '" onerror="this.style.display=\'none\'">'
       : '<div class="placeholder">♧</div>';
@@ -1032,10 +1020,8 @@ body.easy .empty { font-size: 21px; }
       +   '<span class="tag">' + escapeHtml(T(item.category || 'Other')) + '</span>'
       +   (item.size ? '<span class="tag">' + escapeHtml(item.size) + '</span>' : '')
       +   '<div class="price">' + money(item.price) + '</div>'
-      +   '<div class="wear">' + wear + '</div>'
       +   '<div class="card-actions">'
       +     '<button class="filter" data-edit="' + escapeHtml(item.id) + '">' + T('Edit') + '</button>'
-      +     '<button class="filter" data-worn="' + escapeHtml(item.id) + '">' + T('Wore it') + '</button>'
       +   '</div>'
       + '</div>'
       + '</article>';
@@ -1347,9 +1333,6 @@ body.easy .empty { font-size: 21px; }
       ['Category', T(item.category || 'Other')],
       ['Unit', item.size],
       ['Price', item.price ? money(item.price) : ''],
-      [easy ? '著過' : 'Worn', item.wearCount
-        ? (easy ? item.wearCount + ' 次 · 上次 ' + daysAgo(item.lastWorn) : item.wearCount + '× · last ' + daysAgo(item.lastWorn))
-        : T('Not worn yet')],
       ['Purchase date', item.purchaseDate],
       ['Notes', item.notes, 'wide']
     ].filter(f => f[1]);
@@ -1479,24 +1462,6 @@ body.easy .empty { font-size: 21px; }
         .then(r => { item.favorite = r.favorite; cacheItems(); render(); })
         .catch(e => { item.favorite = !item.favorite; render(); toast(e.message || 'Could not update favorite'); })
         .finally(() => busy.delete('fav' + item.id));
-    }
-
-    if (d.worn) {
-      const item = findItem(d.worn);
-      if (!item || busy.has('worn' + item.id)) return;
-      if (state.offline) { toast('You are offline.'); return; }
-      busy.add('worn' + item.id);
-      $$('[data-worn="' + CSS.escape(item.id) + '"]').forEach(b => { b.disabled = true; b.textContent = T('Saving…'); });
-      api('markWorn', { id: item.id })
-        .then(r => {
-          item.wearCount = r.wearCount;
-          item.lastWorn = r.lastWorn;
-          cacheItems();
-          render();
-          toast(easy ? '已記錄，著過 ' + r.wearCount + ' 次 ✨' : 'Wear logged — ' + r.wearCount + '× so far ✨');
-        })
-        .catch(e => { render(); toast(e.message || 'Could not update wear log'); })
-        .finally(() => busy.delete('worn' + item.id));
     }
   });
 
