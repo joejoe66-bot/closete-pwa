@@ -31,6 +31,10 @@ header a {
   border-radius: 30px; padding: 9px 14px; font-weight: 600; white-space: nowrap;
 }
 header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
+header .lang {
+  border: 1px solid var(--line); background: var(--paper); border-radius: 30px;
+  padding: 9px 14px; font-weight: 700; min-width: 64px;
+}
 .badge { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--olive); }
 .intro { margin: 4px 0 6px; line-height: 1.4; font-size: 15px; }
 
@@ -163,6 +167,7 @@ header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
   <header>
     <a href="./">← Closet</a>
     <h1>Rack view</h1>
+    <button class="lang" id="langToggle"></button>
   </header>
   <p class="intro" id="intro">Swipe a rail left or right to turn it. Tap the piece in front to see it.</p>
 
@@ -198,11 +203,13 @@ header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
 
   // Easy mode (長者模式) from the main app: Chinese labels and bigger text here too.
   const easy = get('closete.easy') === '1';
+  const savedLang = get('closete.lang');
+  const zh = savedLang ? savedLang === 'zh' : easy; // same 中文/EN setting as the main app
   const ZH = {
     'Tops': '上衣', 'Bottoms': '褲', 'Outerwear': '外套', 'Dresses': '裙', 'Shoes': '鞋',
     'Accessories': '配飾', 'Sportswear': '運動服', 'Other': '其他'
   };
-  const T = t => (easy && ZH[t]) || t;
+  const T = t => (zh && ZH[t]) || t;
 
   function displayUrl(url) {
     const m = String(url || '').match(/^https:\/\/drive\.google\.com\/(?:uc|open|thumbnail)\?(?:.*&)?id=([\w-]{20,})/);
@@ -230,7 +237,7 @@ header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
     const el = document.createElement('section');
     el.className = 'rack';
     el.innerHTML =
-      '<div class="rack-head"><h2>' + esc(title) + '</h2><span class="count">' + pieces.length + (easy ? ' 件' : '') + '</span></div>'
+      '<div class="rack-head"><h2>' + esc(title) + '</h2><span class="count">' + pieces.length + (zh ? ' 件' : '') + '</span></div>'
       + '<div class="stage"><div class="rail"></div><div class="ring"></div>'
       + '<button class="arrow prev" aria-label="Previous">‹</button><button class="arrow next" aria-label="Next">›</button></div>'
       + '<div class="caption"><b></b><span></span></div>';
@@ -333,10 +340,10 @@ header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
     $('#sheetPhotos').innerHTML = photos.map(src => '<img alt="" src="' + esc(src) + '">').join('');
     $('#sheetName').textContent = p.name;
     const rows = [
-      [easy ? '牌子' : 'Brand', p.brand], [easy ? '顏色' : 'Color', p.color],
-      [easy ? '類別' : 'Category', easy ? T(p.category) : p.category], [easy ? '單位' : 'Unit', p.size],
-      [easy ? '價錢' : 'Price', p.price ? money(p.price) : ''], [easy ? '購買日期' : 'Purchase date', p.purchaseDate],
-      [easy ? '備註' : 'Notes', p.notes, 'wide']
+      [zh ? '牌子' : 'Brand', p.brand], [zh ? '顏色' : 'Color', p.color],
+      [zh ? '類別' : 'Category', zh ? T(p.category) : p.category], [zh ? '單位' : 'Unit', p.size],
+      [zh ? '價錢' : 'Price', p.price ? money(p.price) : ''], [zh ? '購買日期' : 'Purchase date', p.purchaseDate],
+      [zh ? '備註' : 'Notes', p.notes, 'wide']
     ].filter(r => r[1]);
     const half = rows.filter(r => !r[2]).length;
     $('#sheetMeta').innerHTML = rows.map((r, i) =>
@@ -351,9 +358,9 @@ header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
   /* ---------- page ---------- */
   let racks = [];
   async function start() {
-    if (easy) {
+    if (easy) document.body.style.fontSize = '20px';
+    if (zh) {
       document.documentElement.lang = 'zh-HK';
-      document.body.style.fontSize = '20px';
       document.querySelector('header a').textContent = '← 衣櫃';
       document.querySelector('header h1').textContent = '轉衫架';
       $('#intro').textContent = '用手指左右撥，衣架就會轉。撳前面嗰件就睇得清楚。';
@@ -365,8 +372,8 @@ header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
     host.innerHTML = '';
     if (!items.length) {
       host.innerHTML = '<p class="intro">' + (get(TOKEN_KEY)
-        ? (easy ? '衣櫃仲係空嘅。' : 'Your wardrobe is empty.')
-        : (easy ? '請先喺 CLOSETÉ 連接衣櫃。' : 'Open CLOSETÉ on this device and connect first.')) + '</p>';
+        ? (zh ? '衣櫃仲係空嘅。' : 'Your wardrobe is empty.')
+        : (zh ? '請先喺 CLOSETÉ 連接衣櫃。' : 'Open CLOSETÉ on this device and connect first.')) + '</p>';
       return;
     }
     const cats = CATEGORIES.concat(Array.from(new Set(items.map(i => i.category))).filter(c => c && !CATEGORIES.includes(c)));
@@ -382,6 +389,14 @@ header h1 { font: 600 28px 'Playfair Display'; margin: 0; flex: 1; }
     racks.forEach(r => host.appendChild(r.el));
     racks.forEach(r => r.layout());
   }
+
+  const lb = $('#langToggle');
+  lb.textContent = zh ? 'EN' : '中文';
+  lb.title = zh ? 'Switch to English' : '轉做中文';
+  lb.addEventListener('click', () => {
+    try { localStorage.setItem('closete.lang', zh ? 'en' : 'zh'); } catch (e) {}
+    location.reload();
+  });
 
   window.addEventListener('resize', () => racks.forEach(r => r.layout()));
   start();
