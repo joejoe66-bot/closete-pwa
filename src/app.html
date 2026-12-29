@@ -291,7 +291,9 @@ body.easy .mix-link em { font-size: 18px; }
 .brand-tile b { display: block; font-size: 18px; }
 .brand-tile span { font-size: 15px; }
 
-.easy-toggle { font-weight: 700; white-space: nowrap; }
+.easy-toggle, .lang-toggle { font-weight: 700; white-space: nowrap; }
+.lang-toggle { min-width: 64px; }
+body.easy .lang-toggle { font-size: 18px; min-height: 56px; }
 body.easy .easy-toggle { background: var(--olive); color: white; border-color: var(--olive); }
 
 /* iPad and smaller desktop */
@@ -497,6 +499,7 @@ body.easy .empty { font-size: 21px; }
       <input class="search" id="search" type="search" placeholder="⌕ Search your wardrobe..." autocomplete="off">
       <button class="pill" id="refresh" title="Refresh">↻</button>
       <button class="pill" id="addTop" data-action="add">＋ Add</button>
+      <button class="pill lang-toggle" id="langToggle" aria-pressed="false" lang="zh-HK">中文</button>
       <button class="pill easy-toggle" id="easyToggle" aria-pressed="false">Aa 大字</button>
     </div>
 
@@ -659,7 +662,7 @@ body.easy .empty { font-size: 21px; }
       </div>
       <div class="field wide" id="installBox" style="margin-top:18px" hidden>
         <span>Install on your phone</span>
-        <ol class="install-steps">
+        <ol class="install-steps" id="installSteps">
           <li><b>iPhone / iPad:</b> open this page in Safari → Share → <b>Add to Home Screen</b>.</li>
           <li><b>Android:</b> Chrome menu ⋮ → <b>Install app</b>, or tap the button below.</li>
         </ol>
@@ -733,8 +736,8 @@ body.easy .empty { font-size: 21px; }
   /* ---------- easy mode / Chinese labels ---------- */
   const ZH = {
     '⌂ Overview': '⌂ 主頁', '♧ Wardrobe': '♧ 衣櫃', '＋ Add': '＋ 新增', '⚙ Settings': '⚙ 設定',
-    'Your wardrobe,': '我的', 'reimagined. ♡': '衣櫃 ♡',
-    'Every piece you own, all in one place.': '所有衫褲，一目了然。', '＋ Add a piece': '＋ 新增衣物',
+    'Your wardrobe,': '我的衣櫃，', 'reimagined. ♡': '一目了然 ♡',
+    'Every piece you own, all in one place.': '所有衫褲，都喺呢度。', '＋ Add a piece': '＋ 新增衣物',
     '♧ Pieces': '♧ 件數', 'In your collection': '衣櫃入面', '▦ Categories': '▦ 類別', 'Different styles': '唔同款式',
     '◎ Total value': '◎ 總值', 'Recorded prices': '已記錄價錢', '♥ Favorites': '♥ 最愛', 'Pieces you love': '鍾意嘅衫',
     'Brands': '牌子', 'Recently added': '最近新增', 'See all →': '睇晒 →', 'Your collection': '我的衣櫃',
@@ -750,10 +753,11 @@ body.easy .empty { font-size: 21px; }
     'Tops': '上衣', 'Bottoms': '褲', 'Outerwear': '外套', 'Shoes': '鞋', 'Accessories': '配飾',
     'Dresses': '裙', 'Sportswear': '運動服', 'Other': '其他', 'All pieces': '全部',
     'All brands': '所有牌子', 'No brand': '冇牌子', 'Brand:': '牌子：', 'Rack view': '轉衫架', 'Turn a 3D rail to pick your clothes →': '左右撥衣架，轉嚟揀衫 →',
-    'Settings': '設定', 'Connect your wardrobe': '連接衣櫃', 'Password': '密碼', 'Connect': '連接',
+    'Settings': '設定', 'Normal mode': '標準模式', 'Connect your wardrobe': '連接衣櫃', 'Password': '密碼', 'Connect': '連接',
     'Apps Script web app URL': 'Apps Script 網址', 'Install on your phone': '安裝到手機', 'Disconnect': '中斷連接',
     '⌕ Search your wardrobe...': '⌕ 搵衫…', 'e.g. Linen shirt': '例如：麻質恤衫', 'e.g. Uniqlo': '例如：Uniqlo',
-    'e.g. Olive green': '例如：深綠色', 'e.g. 1 pc / 1 pair / 1 set': '例如：1 件 / 1 條 / 1 套',
+    'e.g. Olive green': '例如：深綠色', 'e.g. 1 pc / 1 pair / 1 set': '例如：1 件 / 1 條',
+    'Or paste an image URL (optional)': '或者貼上相片網址（可留空）', 'Search': '搜尋',
     'Fit, material, storage…': '尺碼、物料、擺放位置…',
     'Wore it': '✓ 今日著咗', 'Not worn yet': '未著過', 'Saving…': '儲存緊…', 'Uploading photo…': '上載緊相…',
     'Deleting…': '刪除緊…', 'Tap again to delete': '再撳一次確認刪除', 'Checking…': '檢查緊…',
@@ -762,11 +766,20 @@ body.easy .empty { font-size: 21px; }
     'You are offline.': '而家冇網絡。', 'You are offline — changes need a connection.': '而家冇網絡，要有網先改得。',
     'No photos yet. Tap Edit to add one.': '未有相，撳「編輯」加相。',
     'Your wardrobe is waiting for its first piece. ✨': '衣櫃仲係空嘅 ✨', 'Tap ＋ Add to get started.': '撳「＋ 新增」開始。',
-    'today': '今日', 'yesterday': '尋日'
+    'today': '今日', 'yesterday': '尋日',
+    'Your personal wardrobe': '我的私人衣櫃', 'Refresh': '重新載入',
+    'Offline — showing your last saved copy. Changes need a connection.': '而家冇網絡，顯示緊上次嘅資料。要有網先改得。',
+    'Could not delete.': '刪除唔到。', 'Save failed. Please try again.': '儲存唔到，請再試。',
+    'Could not update favorite': '更新最愛唔到', 'Please choose an image file.': '請揀相片檔案。',
+    'Could not read that image.': '讀唔到呢張相。', 'Enter your password.': '請輸入密碼。',
+    'Paste the Apps Script web app URL (ends with /exec).': '請貼上 Apps Script 網址（/exec 結尾）。',
+    '⬇ Install CLOSETÉ': '⬇ 安裝 CLOSETÉ'
   };
   const EASY_KEY = 'closete.easy';
+  const LANG_KEY = 'closete.lang';
   let easy = false;
-  function T(text) { return easy && ZH[text] ? ZH[text] : text; }
+  let zh = false; // Chinese labels: its own button, also switched on with easy mode
+  function T(text) { return zh && ZH[text] ? ZH[text] : text; }
 
   const originals = new WeakMap();
   function translatePage() {
@@ -781,13 +794,31 @@ body.easy .empty { font-size: 21px; }
       const original = originals.get(node);
       const key = original.trim();
       if (!key || !ZH[key]) return;
-      node.nodeValue = easy ? original.replace(key, ZH[key]) : original;
+      node.nodeValue = zh ? original.replace(key, ZH[key]) : original;
     });
     document.querySelectorAll('[placeholder]').forEach(el => {
       if (!el.dataset.ph) el.dataset.ph = el.getAttribute('placeholder');
       el.setAttribute('placeholder', T(el.dataset.ph));
     });
-    document.documentElement.lang = easy ? 'zh-HK' : 'en';
+    document.documentElement.lang = zh ? 'zh-HK' : 'en';
+    const steps = document.getElementById('installSteps');
+    if (!steps.dataset.en) steps.dataset.en = steps.innerHTML;
+    steps.innerHTML = zh
+      ? '<li><b>iPhone / iPad：</b>用 Safari 開呢頁 → 分享 → <b>加至主畫面</b>。</li><li><b>Android：</b>Chrome 選單 ⋮ → <b>安裝應用程式</b>，或者撳下面個掣。</li>'
+      : steps.dataset.en;
+    const lb = document.getElementById('langToggle');
+    lb.textContent = zh ? 'EN' : '中文';
+    lb.setAttribute('lang', zh ? 'en' : 'zh-HK');
+    lb.setAttribute('aria-pressed', String(zh));
+    lb.title = zh ? 'Switch to English' : '轉做中文';
+    const eb = document.getElementById('easyToggle');
+    eb.title = easy ? T('Normal mode') : (zh ? '長者模式：大字、大掣' : 'Easy mode: bigger text and buttons');
+  }
+
+  function setLang(on, save) {
+    zh = !!on;
+    if (save) storage.set(LANG_KEY, zh ? 'zh' : 'en');
+    translatePage();
   }
 
   function setEasy(on, save) {
@@ -801,7 +832,6 @@ body.easy .empty { font-size: 21px; }
     const btn = document.getElementById('easyToggle');
     btn.textContent = easy ? 'Aa 標準' : 'Aa 大字';
     btn.setAttribute('aria-pressed', String(easy));
-    btn.title = easy ? 'Normal mode' : '長者模式：大字、大掣、中文';
     translatePage();
   }
 
@@ -848,7 +878,7 @@ body.easy .empty { font-size: 21px; }
     const diff = Math.round((today - then) / 86400000);
     if (diff <= 0) return T('today');
     if (diff === 1) return T('yesterday');
-    if (diff < 30) return easy ? diff + ' 日前' : diff + ' days ago';
+    if (diff < 30) return zh ? diff + ' 日前' : diff + ' days ago';
     return ymd;
   }
 
@@ -954,10 +984,10 @@ body.easy .empty { font-size: 21px; }
         }
         if (state.items.length) {
           state.offline = true;
-          setBanner('Offline — showing your last saved copy. Changes need a connection.');
+          setBanner(T('Offline — showing your last saved copy. Changes need a connection.'));
           render();
         } else {
-          renderEmpty('Could not load your wardrobe. ' + error.message);
+          renderEmpty((zh ? '載入唔到衣櫃。' : 'Could not load your wardrobe. ') + error.message);
         }
       });
   }
@@ -1079,7 +1109,7 @@ body.easy .empty { font-size: 21px; }
     $('#brandSection').hidden = !groups.some(g => g.key);
     $('#brandTiles').innerHTML = groups.map(g =>
       '<button class="brand-tile" data-brand="' + escapeHtml(g.key || '__none') + '">'
-      + '<b>' + escapeHtml(brandName(g)) + '</b><span>' + g.count + (easy ? ' 件' : (g.count === 1 ? ' piece' : ' pieces')) + '</span></button>'
+      + '<b>' + escapeHtml(brandName(g)) + '</b><span>' + g.count + (zh ? ' 件' : (g.count === 1 ? ' piece' : ' pieces')) + '</span></button>'
     ).join('');
     const chip = (key, label, count) =>
       '<button class="filter ' + (state.brand === key ? 'active' : '') + '" data-brand="' + escapeHtml(key === '' ? '__none' : key) + '">'
@@ -1395,8 +1425,9 @@ body.easy .empty { font-size: 21px; }
     $('#settingsHelp').innerHTML = message
       ? escapeHtml(message)
       : (IS_APPS_SCRIPT
-        ? 'Enter the password from <b>setupApiToken</b> in your Apps Script project.'
-        : 'Paste your Apps Script <b>/exec</b> URL and the password from <b>setupApiToken</b>. They stay on this device only.');
+        ? (zh ? '請輸入 Apps Script 入面 <b>setupApiToken</b> 嘅密碼。' : 'Enter the password from <b>setupApiToken</b> in your Apps Script project.')
+        : (zh ? '貼上 Apps Script <b>/exec</b> 網址同 <b>setupApiToken</b> 嘅密碼。只會儲存喺呢部機。'
+              : 'Paste your Apps Script <b>/exec</b> URL and the password from <b>setupApiToken</b>. They stay on this device only.'));
     $('#settingsCancel').hidden = !!required;
     $('#forgetBtn').hidden = !!required || !isConfigured();
     $('#connectBtn').disabled = false;
@@ -1501,8 +1532,15 @@ body.easy .empty { font-size: 21px; }
   $('#refresh').addEventListener('click', () => load());
   $('#easyToggle').addEventListener('click', () => {
     setEasy(!easy, true);
+    if (easy && !zh) setLang(true, true); // easy mode starts in Chinese; the 中文/EN button can switch back
     render();
-    toast(easy ? '長者模式：已開啟大字' : 'Normal mode');
+    toast(easy ? (zh ? '長者模式：已開啟大字' : 'Easy mode on') : T('Normal mode'));
+  });
+  $('#langToggle').addEventListener('click', () => {
+    setLang(!zh, true);
+    render();
+    if ($('#viewerBack').classList.contains('show')) { const item = findItem(viewingId); if (item) openViewer(item); }
+    toast(zh ? '已轉做中文' : 'Switched to English');
   });
   $('#search').addEventListener('input', render);
   $('#brandSelect').addEventListener('change', e => {
@@ -1526,6 +1564,8 @@ body.easy .empty { font-size: 21px; }
   /* ---------------- start ---------------- */
 
   $('#mixLink').hidden = IS_APPS_SCRIPT; // the demo page lives next to the PWA only
+  const savedLang = storage.get(LANG_KEY);
+  zh = savedLang ? savedLang === 'zh' : storage.get(EASY_KEY) === '1'; // before this button, easy mode meant Chinese
   setEasy(storage.get(EASY_KEY) === '1', false);
   loadCachedItems();
   if (state.items.length) render(); else renderLoading();
